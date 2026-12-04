@@ -93,7 +93,7 @@ Keep React + MUI + RTL + Vazirmatn; this is a restyle + motion pass, not a rewri
 
 ## 7. Task plan (each = one AI-coding session, dependency order)
 
-- **T1** — Repo hygiene: commit the real `public/.htaccess` + a `public/images/products/`
+- **T1** ✅ DONE (2026-12-04, commit 64f7dfc) — Repo hygiene: committed the reconstructed `public/.htaccess` + a `public/images/products/`
   placeholder + README correction. Add `api/` skeleton directory + deploy note. Done-when: fresh
   clone contains everything a deploy needs.
 - **T2** — PHP auth: `auth.php` (login/logout/session/CSRF/rate-limit), password-hash setup
