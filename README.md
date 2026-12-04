@@ -53,6 +53,11 @@ The `fulldesc` field is used for the full product description displayed on the `
 
 ## Adding Products
 
+> Note: an admin panel with a PHP backend (image uploads + automatic
+> `products.json` updates) is planned — see `docs/admin-and-redesign-plan.md`
+> and the `api/` directory. Until it ships, products are added as described
+> below.
+
 Adding a new product does not require modifying the React application.
 
 1. Add the product images to the appropriate directory.
@@ -110,7 +115,13 @@ src/
 public/
 ├── products.json
 ├── images/
+│   └── products/
+│       ├── gearbox/
+│       └── barber_hand/
 └── .htaccess
+
+api/
+└── (PHP admin backend, see api/README.md)
 ```
 
 ## Getting Started
@@ -139,9 +150,9 @@ The production-ready files will be generated in the `dist` directory.
 
 The project is designed to work as a static React application and can be deployed on a standard Linux hosting environment.
 
-After creating a production build, upload the contents of the `dist` directory to the website's public directory.
+After creating a production build, upload the contents of the `dist` directory to the website's public directory, and upload the `api/` directory alongside it.
 
-The included `.htaccess` configuration allows React Router routes to work correctly when users directly access or reload nested pages.
+The included `.htaccess` configuration allows React Router routes to work correctly when users directly access or reload nested pages, and excludes `/api/` requests from the SPA rewrite so they reach the PHP backend.
 
 ## Design Goals
 

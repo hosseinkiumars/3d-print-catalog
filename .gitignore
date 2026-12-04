@@ -22,7 +22,11 @@ coverage
 
 # Dependency directories
 node_modules/
-public/images/
+# Product image binaries stay out of the repo (large, server-managed via
+# admin uploads); the directory structure is kept with .gitkeep placeholders
+public/images/**
+!public/images/**/
+!public/images/**/.gitkeep
 
 # Build output
 dist/

@@ -1,0 +1,26 @@
+# SPA fallback: serve index.html for any route without a file extension,
+# so React Router paths work on direct access / reload.
+# NOTE: reconstructed 2026-12-04 to match observed live behavior on chop3d.ir
+# (nested routes return index.html, HTTP 200). Verify against the server copy
+# during T7 deploy; the original exists only on cPanel.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Do not rewrite existing files or directories
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Do not rewrite API requests (PHP backend, added in T2–T4)
+  RewriteCond %{REQUEST_URI} ^/api/
+  RewriteRule ^ - [L]
+
+  # Everything else falls back to the SPA entry point
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Never serve dotfiles
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
