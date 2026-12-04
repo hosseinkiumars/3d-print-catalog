@@ -101,7 +101,11 @@ function ProductDetails() {
   return (
     <Container
       maxWidth="lg"
-      sx={{ py: 6 }}
+      sx={{
+        py: 6,
+        animation:
+          "page-enter 500ms ease both",
+      }}
     >
       {/* Back */}
       <Button

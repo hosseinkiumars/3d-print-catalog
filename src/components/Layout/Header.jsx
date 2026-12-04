@@ -23,6 +23,11 @@ import {
 
 import { useState } from "react";
 
+/*
+ * Sticky glass header (plan T6a): backdrop blur over the theme's
+ * background color. The glass tint is driven by CSS variables set on the
+ * body by the theme, so dark mode needs no separate color here.
+ */
 function Header() {
   const location = useLocation();
 
@@ -53,8 +58,9 @@ function Header() {
       elevation={0}
       color="inherit"
       sx={{
-        backgroundColor: "rgba(250,250,250,0.92)",
-        backdropFilter: "blur(12px)",
+        backgroundColor: "var(--glass-header)",
+        backdropFilter: "blur(14px)",
+        WebkitBackdropFilter: "blur(14px)",
         borderBottom: "1px solid",
         borderColor: "divider",
       }}

@@ -7,8 +7,8 @@
 </FilesMatch>
 
 # Deny any access to the data directory (rate-limit state) and backups.
-RedirectMatch 403 ^/api/data/
-RedirectMatch 403 ^/api/backups/
+RedirectMatch 403 ^data/
+RedirectMatch 403 ^backups/
 
 # No directory listing.
 Options -Indexes

@@ -25,6 +25,8 @@ function Order() {
           xs: 8,
           md: 12,
         },
+        animation:
+          "page-enter 500ms ease both",
       }}
     >
       <Container maxWidth="md">

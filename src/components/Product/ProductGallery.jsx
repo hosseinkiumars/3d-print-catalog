@@ -44,7 +44,7 @@ function ProductGallery({ product }) {
 
           borderRadius: 4,
 
-          backgroundColor: "#f1f1f1",
+          backgroundColor: "var(--img-placeholder)",
 
           display: "flex",
           alignItems: "center",
@@ -73,7 +73,7 @@ function ProductGallery({ product }) {
 
           borderRadius: 4,
 
-          backgroundColor: "#f1f1f1",
+          backgroundColor: "var(--img-placeholder)",
         }}
       >
         <Box
@@ -81,6 +81,7 @@ function ProductGallery({ product }) {
           src={selectedImage}
           alt={product.name}
           loading="eager"
+          key={selectedIndex}
           sx={{
             width: "100%",
             height: "100%",
@@ -88,6 +89,9 @@ function ProductGallery({ product }) {
             objectFit: "cover",
 
             display: "block",
+
+            animation:
+              "fade-in 350ms ease both",
           }}
         />
 
@@ -111,9 +115,14 @@ function ProductGallery({ product }) {
                 height: 42,
 
                 backgroundColor:
-                  "rgba(255,255,255,0.9)",
+                  "rgba(255,255,255,0.92)",
 
-                color: "text.primary",
+                color: "#1c1917",
+
+                backdropFilter: "blur(6px)",
+
+                boxShadow:
+                  "var(--card-shadow-hover)",
 
                 "&:hover": {
                   backgroundColor:
@@ -143,9 +152,14 @@ function ProductGallery({ product }) {
                 height: 42,
 
                 backgroundColor:
-                  "rgba(255,255,255,0.9)",
+                  "rgba(255,255,255,0.92)",
 
-                color: "text.primary",
+                color: "#1c1917",
+
+                backdropFilter: "blur(6px)",
+
+                boxShadow:
+                  "var(--card-shadow-hover)",
 
                 "&:hover": {
                   backgroundColor:
@@ -180,7 +194,8 @@ function ProductGallery({ product }) {
             },
 
             "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "#d0d0d0",
+              backgroundColor:
+                "var(--img-placeholder)",
 
               borderRadius: 10,
             },
@@ -225,7 +240,7 @@ function ProductGallery({ product }) {
                   overflow: "hidden",
 
                   backgroundColor:
-                    "#f1f1f1",
+                    "var(--img-placeholder)",
 
                   cursor: "pointer",
 

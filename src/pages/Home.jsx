@@ -24,6 +24,7 @@ function Home() {
       {/* HERO */}
       <Box
         component="section"
+        className="page-section"
         sx={{
           minHeight: {
             xs: "auto",
@@ -35,6 +36,8 @@ function Home() {
             xs: 10,
             md: 14,
           },
+          animation:
+            "page-enter 700ms ease both",
         }}
       >
         <Container maxWidth="lg">
@@ -363,7 +366,7 @@ function Home() {
             md: 12,
           },
           backgroundColor:
-            "#171717",
+            "#141210",
           color: "white",
         }}
       >
@@ -385,7 +388,7 @@ function Home() {
 
           <Typography
             sx={{
-              color: "#a3a3a3",
+              color: "#a39c90",
               lineHeight: 2,
               maxWidth: 550,
               mx: "auto",

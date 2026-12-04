@@ -2,7 +2,14 @@ import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Box } from "@mui/material";
 
-const GREY = "#555555";
+/*
+ * Hero 3D printer (plan T6c — re-light): softer warm environment, a
+ * warm-tinted ground with contact shadow instead of the flat grey plate.
+ * Interaction (mouse parallax / scroll tilt) is unchanged; animation is
+ * frozen when prefers-reduced-motion is set.
+ */
+
+const GREY = "#8a8a8a";
 const ORANGE = "#d86b32";
 
 const SIZE = 3.2;
@@ -15,13 +22,13 @@ const BEAM_LENGTH = SIZE + BAR;
 
 function Beam({ position, size, color }) {
   return (
-    <mesh position={position}>
+    <mesh position={position} castShadow>
       <boxGeometry args={size} />
 
       <meshStandardMaterial
         color={color}
-        roughness={0.7}
-        metalness={0}
+        roughness={0.55}
+        metalness={0.1}
       />
     </mesh>
   );
@@ -31,13 +38,15 @@ function Beam({ position, size, color }) {
 /* Wire Cube */
 /* ================================= */
 
-function WireCube({ targetRotation }) {
+function WireCube({ targetRotation, animate }) {
   const group = useRef();
 
   const h = SIZE / 2;
 
   useFrame(() => {
     if (!group.current) return;
+
+    if (!animate.current) return;
 
     /*
      * Smooth interpolation
@@ -204,25 +213,42 @@ function CameraSetup() {
 /* Scene */
 /* ================================= */
 
-function Scene({ targetRotation }) {
+function Scene({ targetRotation, animate }) {
   return (
     <>
       <CameraSetup />
 
-      <ambientLight intensity={1.5} />
+      {/* Re-light: softer warm key, cool fill, gentle rim. */}
+
+      <ambientLight intensity={0.9} color="#fff4e8" />
 
       <directionalLight
         position={[4, 5, 6]}
-        intensity={2}
+        intensity={1.6}
+        color="#ffe9d2"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
       />
 
       <directionalLight
         position={[-4, 2, -4]}
-        intensity={0.8}
+        intensity={0.6}
+        color="#dfe8f2"
       />
 
+      {/* Ground plane for the contact shadow. */}
+      <mesh
+        position={[0, -SIZE / 2 - BAR, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
+        <planeGeometry args={[30, 30]} />
+
+        <shadowMaterial opacity={0.16} color="#3a2a1a" />
+      </mesh>
       <WireCube
         targetRotation={targetRotation}
+        animate={animate}
       />
     </>
   );
@@ -238,9 +264,30 @@ function InteractivePrinter() {
     y: 0,
   });
 
+  const animate = useRef(true);
+
   const isMobile = useRef(false);
 
   useEffect(() => {
+    /* ================================= */
+    /* Reduced Motion */
+    /* ================================= */
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    const syncMotion = () => {
+      animate.current = !reducedMotion.matches;
+    };
+
+    syncMotion();
+
+    reducedMotion.addEventListener(
+      "change",
+      syncMotion
+    );
+
     /* ================================= */
     /* Detect Device */
     /* ================================= */
@@ -351,6 +398,11 @@ function InteractivePrinter() {
     /* ================================= */
 
     return () => {
+      reducedMotion.removeEventListener(
+        "change",
+        syncMotion
+      );
+
       window.removeEventListener(
         "mousemove",
         handleMouseMove
@@ -388,7 +440,9 @@ function InteractivePrinter() {
 
         borderRadius: 4,
 
-        backgroundColor: "#eeeeee",
+        backgroundColor: "var(--img-placeholder)",
+
+        boxShadow: "var(--card-shadow-hover)",
       }}
     >
       <Canvas
@@ -397,6 +451,7 @@ function InteractivePrinter() {
           fov: 32,
         }}
         dpr={[1, 1.5]}
+        shadows
         gl={{
           antialias: true,
           alpha: true,
@@ -413,6 +468,7 @@ function InteractivePrinter() {
       >
         <Scene
           targetRotation={targetRotation}
+          animate={animate}
         />
       </Canvas>
 

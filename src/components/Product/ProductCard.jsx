@@ -8,6 +8,11 @@ import {
 
 import { Link } from "react-router-dom";
 
+/*
+ * Product card (plan T6b): soft layered shadow + hover lift, image zoom,
+ * accent link on hover. The entrance animation (staggered grid) is applied
+ * by ProductGrid through the --stagger-index variable.
+ */
 function ProductCard({ product }) {
   const isArt = product.category === "art";
 
@@ -28,17 +33,15 @@ function ProductCard({ product }) {
         textDecoration: "none",
         color: "inherit",
 
-        border: "none",
-        borderRadius: 0,
+        animation: "fade-up 600ms ease both",
+        animationDelay: `calc(var(--stagger-index, 0) * 70ms)`,
 
-        backgroundColor: "transparent",
-
-        overflow: "visible",
-
-        transition: "transform 1000ms ease",
+        transition:
+          "transform 300ms ease, box-shadow 300ms ease",
 
         "&:hover": {
-          transform: "translateY(-4px)",
+          transform: "translateY(-6px)",
+          boxShadow: "var(--card-shadow-hover)",
         },
       }}
     >
@@ -51,7 +54,7 @@ function ProductCard({ product }) {
 
           borderRadius: 3,
 
-          backgroundColor: "#f1f1f1",
+          backgroundColor: "var(--img-placeholder)",
 
           aspectRatio: "1 / 1",
         }}
@@ -68,10 +71,10 @@ function ProductCard({ product }) {
             objectFit: "cover",
 
             transition:
-              "transform 2000ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+              "transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1)",
 
             ".MuiCard-root:hover &": {
-              transform: "scale(1.04)",
+              transform: "scale(1.05)",
             },
           }}
         />

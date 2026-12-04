@@ -8,13 +8,17 @@ import {
 
 import { Link } from "react-router-dom";
 
+/*
+ * Footer (plan T6a): always-dark band, works on top of both modes. The
+ * dark band is intentionally identical in both modes — a footer anchor.
+ */
 function Footer() {
   return (
     <Box
       component="footer"
       sx={{
-        backgroundColor: "#111111",
-        color: "white",
+        backgroundColor: "#141210",
+        color: "#f2ede4",
         pt: 7,
         pb: 4,
       }}
@@ -43,7 +47,7 @@ function Footer() {
             <Typography
               variant="body2"
               sx={{
-                color: "#a3a3a3",
+                color: "#a39c90",
                 maxWidth: 350,
                 lineHeight: 1.9,
               }}
@@ -65,7 +69,7 @@ function Footer() {
               component={Link}
               to="/products"
               sx={{
-                color: "#a3a3a3",
+                color: "#a39c90",
                 textDecoration: "none",
                 "&:hover": {
                   color: "white",
@@ -79,7 +83,7 @@ function Footer() {
               component={Link}
               to="/order"
               sx={{
-                color: "#a3a3a3",
+                color: "#a39c90",
                 textDecoration: "none",
                 "&:hover": {
                   color: "white",
@@ -93,14 +97,14 @@ function Footer() {
 
         <Divider
           sx={{
-            borderColor: "#2a2a2a",
+            borderColor: "rgba(242, 237, 228, 0.14)",
             mb: 3,
           }}
         />
 
         <Typography
           variant="caption"
-          sx={{ color: "#737373" }}
+          sx={{ color: "#7d766b" }}
         >
           © 2026 تمامی حقوق برای گالری سه‌بعدی چاپ محفوظ است.
         </Typography>

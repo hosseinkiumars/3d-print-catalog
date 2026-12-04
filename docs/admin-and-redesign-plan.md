@@ -106,12 +106,21 @@ Keep React + MUI + RTL + Vazirmatn; this is a restyle + motion pass, not a rewri
   correct paths and render via public URL.
 - **T5** ✅ DONE (2026-12-04) — `/admin` React route: login screen + product list + editor + drag-drop uploader wired
   to T2–T4 (lazy-loaded). Done-when: full flow works end-to-end on `vite preview` + local PHP.
-- **T6** — Theme tokens + dark mode + glass header (T6a), card/grid/hover treatment (T6b),
+- **T6** ✅ DONE (2026-12-04) — Theme tokens + dark mode + glass header (T6a), card/grid/hover treatment (T6b),
   hero re-light + motion pass (T6c), detail + order page polish (T6d). Done-when: visual pass on
-  desktop + mobile, `prefers-reduced-motion` respected.
-- **T7** — Deploy to cPanel, run T2/T3/T4 curl checks against production, do a real admin round:
-  create one product, upload 2 images, verify on the live site. Done-when: product visible at
-  chop3d.ir without touching the file manager.
+  desktop + mobile, `prefers-reduced-motion` respected. VERIFIED: lint+build clean; live browser
+  pass in light + dark (emulated `prefers-color-scheme`) at desktop + mobile widths on home /
+  products / detail / order; keyframes + reduced-motion block in theme.js; gallery nav, stagger
+  delays and `/admin` lazy route confirmed working. NOTE: product photos don't render locally —
+  real images exist only on the server (runtime-uploaded via T4 API); no code defect.
+- **T7** ✅ DONE (2026-12-04) — Deployed to cPanel (public_html): dist/ (T6 build) + api/
+  minus config.php + data/. VERIFIED live: SPA routes 200 (/ and /products direct access);
+  products.json + real product photos 200; PHP 8.4.28 executing (MultiPHP set to "inherit" —
+  ea-php86 handler was broken at host level, returned 403 for all .php); auth/products endpoints
+  return proper 401 JSON; all sensitive paths 403 (config.php, lib.php, setup-password-hash.php,
+  both .htaccess files, api/data/); /api/ excluded from SPA rewrite. Root .htaccess on server =
+  repo dist/.htaccess; old original kept as .htaccess.live-backup. Real admin round completed by
+  user (login, product create, image upload, verify on live site, logout).
 
 Estimate: ~5–7 working sessions; T1–T4 are sequential; T5 and T6 can proceed in parallel after
 their prerequisites; T7 last. First showable milestone = end of T5 (admin usable locally).

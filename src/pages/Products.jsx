@@ -20,14 +20,14 @@ function Products() {
   const [products, setProducts] =
     useState([]);
 
-  const [searchParams, setSearchParams] =
-    useSearchParams();
+  const searchParams = useSearchParams()[0];
 
-  const initialCategory =
+  /*
+   * Category is derived directly from the URL — no mirror state, no
+   * setState-in-effect (react-hooks/set-state-in-effect).
+   */
+  const category =
     searchParams.get("category") || "all";
-
-  const [category, setCategory] =
-    useState(initialCategory);
 
   const [loading, setLoading] =
     useState(true);
@@ -56,12 +56,8 @@ function Products() {
       });
   }, []);
 
-  useEffect(() => {
-    const urlCategory =
-      searchParams.get("category") || "all";
-
-    setCategory(urlCategory);
-  }, [searchParams]);
+  const setSearchParams =
+    useSearchParams()[1];
 
   const handleCategoryChange = (
     newCategory
@@ -94,6 +90,8 @@ function Products() {
           xs: 7,
           md: 10,
         },
+        animation:
+          "page-enter 500ms ease both",
       }}
     >
       <Container maxWidth="lg">
