@@ -29,6 +29,9 @@ const palettes = {
       "0 1px 2px rgba(20, 17, 12, 0.04), 0 12px 32px rgba(20, 17, 12, 0.07)",
     cardShadowHover:
       "0 2px 4px rgba(20, 17, 12, 0.05), 0 18px 44px rgba(20, 17, 12, 0.11)",
+    tone1: "#f7f5f2",
+    tone2: "#f2efe9",
+    tone3: "#efe9e2",
   },
 
   dark: {
@@ -45,6 +48,9 @@ const palettes = {
     cardShadow: "none",
     cardShadowHover:
       "0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 44px rgba(0, 0, 0, 0.4)",
+    tone1: "#16130f",
+    tone2: "#1a1611",
+    tone3: "#1e1913",
   },
 };
 
@@ -154,6 +160,25 @@ export function makeTheme(mode = "light") {
               ? "#26221c"
               : "#eeeae3",
             "--card-shadow-hover": t.cardShadowHover,
+
+            /*
+             * Ambient background tone stops (redesign v2 §9): the fixed
+             * background layers crossfade between these as sections with
+             * data-tone scroll into view. Same warm family, both modes.
+             */
+            "--tone-1": t.tone1,
+            "--tone-2": t.tone2,
+            "--tone-3": t.tone3,
+
+            /*
+             * Editorial display type scale (redesign v2 §2.2): oversized
+             * clamp()-driven sizes for hero/section headings, plus the
+             * tiny "mono-feel" label size. Huge and tiny in tension.
+             */
+            "--display-xl": "clamp(3.2rem, 8vw, 6.75rem)",
+            "--display-lg": "clamp(2.25rem, 5vw, 4rem)",
+            "--display-md": "clamp(1.55rem, 3vw, 2.4rem)",
+            "--label-xs": "0.72rem",
           },
 
           "*": {

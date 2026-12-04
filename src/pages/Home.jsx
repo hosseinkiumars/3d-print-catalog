@@ -2,164 +2,41 @@ import {
   Box,
   Button,
   Container,
-  Grid,
   Typography,
-  Stack,
   Paper,
 } from "@mui/material";
 
 import {
-  ArrowBack,
   Engineering,
   Palette,
 } from "@mui/icons-material";
 
 import { Link } from "react-router-dom";
 
-import InteractivePrinter from "../components/Hero/InteractivePrinter";
+import EditorialGrid from "../components/Layout/EditorialGrid";
+import Hero from "../components/Hero/Hero";
 
 function Home() {
   return (
     <>
       {/* HERO */}
-      <Box
-        component="section"
-        className="page-section"
-        sx={{
-          minHeight: {
-            xs: "auto",
-            md: "calc(100vh - 72px)",
-          },
-          display: "flex",
-          alignItems: "center",
-          py: {
-            xs: 10,
-            md: 14,
-          },
-          animation:
-            "page-enter 700ms ease both",
-        }}
-      >
-        <Container maxWidth="lg">
-          <Grid
-            container
-            spacing={{
-              xs: 6,
-              md: 10,
-            }}
-            alignItems="center"
-          >
-            {/* Text */}
-            <Grid size={{ xs: 12, md: 7 }}>
-              <Box>
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1.5,
-                    mb: 3,
-                  }}
-                >
-                </Box>
-
-                <Typography
-                  component="h1"
-                  sx={{
-                    fontSize: {
-                      xs: "2.8rem",
-                      sm: "3.5rem",
-                      md: "5rem",
-                    },
-                    fontWeight: 800,
-                    lineHeight: 1.15,
-                    letterSpacing:
-                      "-0.03em",
-                    maxWidth: 750,
-                  }}
-                >
-                  ایده‌ها را
-                  <br />
-
-                  <Box
-                    component="span"
-                    sx={{
-                      color:
-                        "secondary.main",
-                    }}
-                  >
-                    به واقعیت
-                  </Box>{" "}
-                  تبدیل می‌کنیم.
-                </Typography>
-
-                <Typography
-                  variant="h6"
-                  color="text.secondary"
-                  sx={{
-                    mt: 4,
-                    maxWidth: 620,
-                    lineHeight: 2,
-                    fontWeight: 400,
-                  }}
-                >
-                  طراحی و ساخت محصولات چاپ سه‌بعدی با تمرکز بر فرم، کاربرد و کیفیت.
-                </Typography>
-
-                <Stack
-                  direction={{
-                    xs: "column",
-                    sm: "row",
-                  }}
-                  spacing={2}
-                  sx={{ mt: 5 }}
-                >
-                  <Button
-                    component={Link}
-                    to="/products"
-                    variant="contained"
-                    color="primary"
-                    size="large"
-                    endIcon={<ArrowBack />}
-                  >
-                    مشاهده محصولات
-                  </Button>
-
-                  <Button
-                    component={Link}
-                    to="/order"
-                    variant="outlined"
-                    size="large"
-                  >
-                    ثبت سفارش
-                  </Button>
-                </Stack>
-              </Box>
-            </Grid>
-
-            {/* Interactive Printer */}
-            <Grid
-            size={{ xs: 12, md: 5 }}
-            >
-            <InteractivePrinter />
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
+      <Hero />
 
       {/* CATEGORIES */}
       <Box
         component="section"
+        data-tone="2"
         sx={{
           py: {
-            xs: 9,
+            xs: 4,
             md: 12,
           },
           backgroundColor:
-            "background.paper",
+            "transparent",
         }}
       >
         <Container maxWidth="lg">
-          <Box sx={{ mb: 6 }}>
+          <Box sx={{ mb: { xs: 4, md: 6 } }}>
             {/* <Typography
               variant="overline"
               color="secondary"
@@ -174,6 +51,9 @@ function Home() {
               sx={{
                 mt: 1,
                 fontWeight: 800,
+                textAlign: "center",
+                fontSize: { xs: "1.75rem", sm: "2.4rem", md: "auto" },
+                lineHeight: { xs: 1.4, md: "auto" },
               }}
             >
               برای هر ایده،
@@ -182,14 +62,15 @@ function Home() {
             </Typography>
           </Box>
 
-          <Grid
-            container
-            spacing={3}
-          >
-            <Grid
-              size={{
-                xs: 12,
-                md: 6,
+          <EditorialGrid>
+            <EditorialGrid.Tile
+              span={6}
+              sx={{
+                gridColumn: {
+                  xs: "span 2",
+                  sm: "span 1",
+                  md: "span 6",
+                },
               }}
             >
               <Paper
@@ -268,12 +149,16 @@ function Home() {
                   مشاهده محصولات ←
                 </Typography> */}
               </Paper>
-            </Grid>
+            </EditorialGrid.Tile>
 
-            <Grid
-              size={{
-                xs: 12,
-                md: 6,
+            <EditorialGrid.Tile
+              span={6}
+              sx={{
+                gridColumn: {
+                  xs: "span 2",
+                  sm: "span 1",
+                  md: "span 6",
+                },
               }}
             >
               <Paper
@@ -352,8 +237,8 @@ function Home() {
                   مشاهده محصولات ←
                 </Typography> */}
               </Paper>
-            </Grid>
-          </Grid>
+            </EditorialGrid.Tile>
+          </EditorialGrid>
         </Container>
       </Box>
 
@@ -362,7 +247,7 @@ function Home() {
         component="section"
         sx={{
           py: {
-            xs: 9,
+            xs: 6,
             md: 12,
           },
           backgroundColor:
@@ -380,6 +265,7 @@ function Home() {
             variant="h3"
             fontWeight={800}
             gutterBottom
+            sx={{ fontSize: { xs: "1.9rem", md: "auto" } }}
           >
             چیزی که می‌خواهید
             <br />

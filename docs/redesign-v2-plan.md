@@ -1,7 +1,6 @@
 # Plan: Redesign v2 — "Artistic Gallery" (structure, not tokens)
 
-Status: PROPOSED (2026-12-04, Elon) — direction decision [D5] pending; tasks R1–R7 below
-start only after D5 is confirmed.
+Status: IN PROGRESS (2026-12-04) — [D5] confirmed (Direction A, §8); R1–R6 DONE; R7 open
 Supersedes the *UI* portion of docs/admin-and-redesign-plan.md section 6 (T6a–T6d, shipped in
 commit 467c9f5). The admin work (T1–T5, T7) is unaffected and stays as-is.
 
@@ -93,17 +92,50 @@ photography improves.
 
 - **R1** — Grid + tokens v2: replace MUI Grid usage in Products/Home with the 12-col grid,
   define clamp() display type scale, new surface tokens. Done-when: grid renders asymmetric on
-  desktop, no horizontal overflow at 360/768/1280 widths.
+  desktop, no horizontal overflow at 360/768/1280 widths. **✅ DONE 2026-12-04** (EditorialGrid,
+  --tone-1/2/3 + --display-* tokens, BackgroundTone §9 crossfade; verified eslint+build clean,
+  no overflow at 360/768/1280, grid asymmetry + tone crossfade + reduced-motion in real browser).
 - **R2** — ProductCard v2 anatomy (§4) incl. RTL padding fix. Done-when: screenshot shows ≥24px
   text inset in RTL; hover chip animation works; featured tile spans 2 cols.
+  **✅ DONE 2026-12-04** (image-is-card anatomy, always-on scrim, RTL inset 24px verified,
+  hover choreography verified in browser: chip rises/fades above label, img zoom 1.06,
+  accent label tint, layered shadow; chip placed as first row of info block after a live
+  collision test caught chip/name overlap; scrim strengthened 0.55→0.7 for light photos).
 - **R3** — Home hero split composition + secondary printer band. Done-when: hero shows product
-  imagery above the fold on mobile and desktop.
+  imagery above the fold on mobile and desktop. **✅ DONE 2026-12-04** (new Hero.jsx: span-7
+  display headline + span-4 portrait product stage, meta card overlapping the stage corner via
+  `insetInlineEnd` as a sibling of the clipped image box so the overhang isn't cut; tile lifted
+  `mt: -64px` — string required, numeric sx values get ×8 spacing; InteractivePrinter moved to
+  a secondary "فرآیند کار" band (span-5 text + span-6 canvas). Verified eslint+build clean;
+  desktop 1280 + mobile 360 screenshots: headline unclipped, imagery above the fold on both,
+  no horizontal overflow, buttons OK; canvas live in the new band. Local images absent
+  (live-server-only) — visuals verified with injected placeholder; hero src points at real
+  product path).
 - **R4** — Products page editorial header + filters as chips. Done-when: filter switching
-  animates tiles without layout jump.
+  animates tiles without layout jump. **✅ DONE 2026-12-04** (new CategoryChips.jsx pill chips
+  replace MUI Tabs — selected = filled ink, unselected = ghost outline, focus-visible accent
+  ring; editorial header: eyebrow "کاتالوگ" + `--display-xl` title + Persian-numeral count
+  ("۲ محصول") beside the description (shared src/lib/persianNumerals.js, ProductCard now uses
+  it too); grid keyed by category so the fade-up stagger replays on filter switch — verified
+  live: ?category=art URL, count ۲→۱, chip pressed state, animation caught mid-replay;
+  desktop 1280 + mobile 360 screenshots clean, no overflow. CategoryTabs.jsx deleted).
 - **R5** — Detail page full-bleed gallery + sticky order column. Done-when: gallery keyboard +
-  swipe navigable; sticky column doesn't overlap footer.
-- **R6** — Order page + header menu overlay polish. Done-when: menu overlay accessible
-  (Esc closes, focus trapped), form usable at 360px.
+  swipe navigable; sticky column doesn't overlap footer. **✅ DONE 2026-12-04** (12-col grid:
+  stage span-8 bleeding to viewport start edge, sticky span-4 info column (top 96px) — eyebrow
+  + `--display-lg` name replaced Chip/h3 anatomy; stage: focusable group, RTL-mapped arrow keys
+  (ArrowRight=prev), touch swipe (48px threshold), Persian counter pill "۰۱ / ۰۴", quiet
+  translucent arrows, ghost thumbs w/ ink selection border (chips language); verified live:
+  keyboard ۰۱↔۰۲, synthetic swipe both directions, arrow buttons, thumb selection border,
+  info column vs footer 160px gap @1280, desktop+360 screenshots clean, no overflow.
+  CTA stays theme ink (primary.main = t.ink — pre-existing theme, consistent w/ header).
+- **R6** — Order page + header menu overlay polish. ✅ DONE 2026-12-04. Done-when: menu overlay accessible
+  (Esc closes, focus trapped), form usable at 360px. Evidence: Order.jsx rewritten as single-column
+  editorial page (borderless contact rows + dividers, ?product=ID mailto prefill w/ product name);
+  Header.jsx MUI dropdown replaced by full-width overlay (large nav type, index numerals ۰۱–۰۳,
+  scroll lock, Esc→close+refocus hamburger, Tab trap verified both directions). Key fix: overlay
+  must render OUTSIDE the AppBar — its backdrop-filter creates a fixed-position containing block
+  and collapsed the overlay to 72px. Verified live @1280 + @360: eslint clean, build exit 0,
+  vision PASS ×4, no overflow, CTA 320px ≥44px touch target at 360.
 - **R7** — Deploy + live visual QA against chop3d.ir with screenshots at 3 breakpoints; compare
   against this doc's principles. Done-when: Hossein approves the result.
 

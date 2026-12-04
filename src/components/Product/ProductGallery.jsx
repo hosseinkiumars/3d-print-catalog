@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   Box,
@@ -10,11 +10,30 @@ import {
   ArrowBackIosNew,
 } from "@mui/icons-material";
 
+import toPersianNumerals from "../../lib/persianNumerals";
+
+/*
+ * Gallery v2 — detail-page editorial gallery (redesign v2 plan §5 / R5).
+ *
+ * Image-first: one dominant stage (4/5), no card surface. An
+ * index-numbered counter chip (۰۱ / ۰۴ — the catalog feel of §2) sits on
+ * the stage; arrows are quiet translucent circles instead of white boxes;
+ * the thumbnail strip below uses ghost outlines with an ink border for
+ * the selected thumb (same language as the CategoryChips, accent stays
+ * reserved for imagery/hover moments).
+ *
+ * The stage is a focusable group and handles keyboard (arrow keys,
+ * RTL-mapped: ArrowRight = previous) and touch swipe, per the R5
+ * done-when "gallery keyboard + swipe navigable".
+ */
+
 function ProductGallery({ product }) {
   const images = product.images || [];
 
   const [selectedIndex, setSelectedIndex] =
     useState(0);
+
+  const touchStartX = useRef(null);
 
   const selectedImage =
     images[selectedIndex];
@@ -35,14 +54,54 @@ function ProductGallery({ product }) {
     );
   };
 
+  /*
+   * RTL mapping: ArrowRight walks toward the gallery start (previous),
+   * ArrowLeft walks toward the end (next) — same geometry as the
+   * on-image arrows.
+   */
+  const handleKeyDown = (event) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      previousImage();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      nextImage();
+    }
+  };
+
+  const handleTouchStart = (event) => {
+    touchStartX.current =
+      event.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (event) => {
+    if (touchStartX.current === null) {
+      return;
+    }
+
+    const deltaX =
+      event.changedTouches[0].clientX -
+      touchStartX.current;
+
+    if (Math.abs(deltaX) > 48) {
+      if (deltaX > 0) {
+        previousImage();
+      } else {
+        nextImage();
+      }
+    }
+
+    touchStartX.current = null;
+  };
+
   // اگر محصول هیچ تصویری نداشت
   if (images.length === 0) {
     return (
       <Box
         sx={{
-          aspectRatio: "1 / 1",
+          aspectRatio: "4 / 5",
 
-          borderRadius: 4,
+          borderRadius: "18px",
 
           backgroundColor: "var(--img-placeholder)",
 
@@ -58,22 +117,43 @@ function ProductGallery({ product }) {
     );
   }
 
+  const counter = `${toPersianNumerals(
+    String(selectedIndex + 1).padStart(2, "0")
+  )} / ${toPersianNumerals(
+    String(images.length).padStart(2, "0")
+  )}`;
+
   return (
     <Box>
-      {/* Main Image */}
+      {/* Main stage — focusable, keyboard + swipe navigable */}
       <Box
+        component="div"
+        tabIndex={0}
+        role="group"
+        aria-label={`گالری تصاویر ${product.name}`}
+        className="gallery-stage"
+        onKeyDown={handleKeyDown}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
         sx={{
           position: "relative",
 
           width: "100%",
 
-          aspectRatio: "1 / 1",
+          aspectRatio: "4 / 5",
 
           overflow: "hidden",
 
-          borderRadius: 4,
+          borderRadius: "18px",
 
           backgroundColor: "var(--img-placeholder)",
+
+          outline: "none",
+
+          "&:focus-visible": {
+            boxShadow: (theme) =>
+              `0 0 0 2px ${theme.palette.primary.main}`,
+          },
         }}
       >
         <Box
@@ -95,10 +175,42 @@ function ProductGallery({ product }) {
           }}
         />
 
-        {/* Navigation */}
+        {/* Index counter (۰۱ / ۰۴) */}
+        {images.length > 1 && (
+          <Box
+            aria-live="polite"
+            sx={{
+              position: "absolute",
+
+              top: 16,
+
+              insetInlineStart: 16,
+
+              px: 1.5,
+              py: 0.75,
+
+              borderRadius: "999px",
+
+              backgroundColor:
+                "rgba(20,17,12,0.45)",
+
+              backdropFilter: "blur(6px)",
+
+              color: "#fff",
+
+              fontSize: "var(--label-xs)",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+            }}
+          >
+            {counter}
+          </Box>
+        )}
+
+        {/* Navigation — quiet translucent circles */}
         {images.length > 1 && (
           <>
-            {/* Previous - Right */}
+            {/* Previous — inline start (right in RTL) */}
             <IconButton
               onClick={previousImage}
               aria-label="تصویر قبلی"
@@ -106,7 +218,8 @@ function ProductGallery({ product }) {
                 position: "absolute",
 
                 top: "50%",
-                right: 16,
+
+                insetInlineStart: 16,
 
                 transform:
                   "translateY(-50%)",
@@ -114,19 +227,25 @@ function ProductGallery({ product }) {
                 width: 42,
                 height: 42,
 
-                backgroundColor:
-                  "rgba(255,255,255,0.92)",
+                borderRadius: "50%",
 
-                color: "#1c1917",
+                backgroundColor:
+                  "rgba(20,17,12,0.35)",
+
+                color: "#fff",
 
                 backdropFilter: "blur(6px)",
 
-                boxShadow:
-                  "var(--card-shadow-hover)",
-
                 "&:hover": {
                   backgroundColor:
-                    "#ffffff",
+                    "rgba(20,17,12,0.55)",
+                },
+
+                "&:focus-visible": {
+                  outline: "2px solid",
+                  outlineColor:
+                    "primary.main",
+                  outlineOffset: 2,
                 },
               }}
             >
@@ -135,7 +254,7 @@ function ProductGallery({ product }) {
               />
             </IconButton>
 
-            {/* Next - Left */}
+            {/* Next — inline end (left in RTL) */}
             <IconButton
               onClick={nextImage}
               aria-label="تصویر بعدی"
@@ -143,7 +262,8 @@ function ProductGallery({ product }) {
                 position: "absolute",
 
                 top: "50%",
-                left: 16,
+
+                insetInlineEnd: 16,
 
                 transform:
                   "translateY(-50%)",
@@ -151,19 +271,25 @@ function ProductGallery({ product }) {
                 width: 42,
                 height: 42,
 
-                backgroundColor:
-                  "rgba(255,255,255,0.92)",
+                borderRadius: "50%",
 
-                color: "#1c1917",
+                backgroundColor:
+                  "rgba(20,17,12,0.35)",
+
+                color: "#fff",
 
                 backdropFilter: "blur(6px)",
 
-                boxShadow:
-                  "var(--card-shadow-hover)",
-
                 "&:hover": {
                   backgroundColor:
-                    "#ffffff",
+                    "rgba(20,17,12,0.55)",
+                },
+
+                "&:focus-visible": {
+                  outline: "2px solid",
+                  outlineColor:
+                    "primary.main",
+                  outlineOffset: 2,
                 },
               }}
             >
@@ -175,7 +301,7 @@ function ProductGallery({ product }) {
         )}
       </Box>
 
-      {/* Thumbnails */}
+      {/* Thumbnails — ghost outlines, ink selected border */}
       {images.length > 1 && (
         <Box
           sx={{
@@ -213,17 +339,20 @@ function ProductGallery({ product }) {
                 aria-label={`نمایش تصویر ${
                   index + 1
                 }`}
+                aria-current={
+                  selectedIndex === index
+                }
                 sx={{
                   flexShrink: 0,
 
                   width: {
-                    xs: 72,
-                    sm: 84,
+                    xs: 64,
+                    sm: 76,
                   },
 
                   height: {
-                    xs: 72,
-                    sm: 84,
+                    xs: 64,
+                    sm: 76,
                   },
 
                   padding: 0,
@@ -232,10 +361,10 @@ function ProductGallery({ product }) {
 
                   borderColor:
                     selectedIndex === index
-                      ? "primary.main"
+                      ? "text.primary"
                       : "transparent",
 
-                  borderRadius: 2,
+                  borderRadius: "10px",
 
                   overflow: "hidden",
 
@@ -250,6 +379,13 @@ function ProductGallery({ product }) {
                   "&:hover": {
                     borderColor:
                       "primary.main",
+                  },
+
+                  "&:focus-visible": {
+                    outline: "2px solid",
+                    outlineColor:
+                      "primary.main",
+                    outlineOffset: 2,
                   },
                 }}
               >

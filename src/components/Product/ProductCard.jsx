@@ -1,19 +1,27 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  CardMedia,
-  Typography,
-} from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
 import { Link } from "react-router-dom";
 
+import toPersianNumerals from "../../lib/persianNumerals";
+
 /*
- * Product card (plan T6b): soft layered shadow + hover lift, image zoom,
- * accent link on hover. The entrance animation (staggered grid) is applied
- * by ProductGrid through the --stagger-index variable.
+ * Product card v2 — gallery anatomy (redesign v2 plan §4 / R2).
+ *
+ * The image IS the card: no Card surface, no text below. Product name and
+ * category label sit overlaid on the image bottom over an always-on
+ * gradient scrim (dark fade → rgba(20,17,12,0.55)) so white text stays
+ * legible on any photo — decided in §8. Hover reveals the "مشاهده محصول"
+ * chip sliding up from the bottom edge and tints the category label with
+ * the accent. Description is gone (it lives on the detail page).
+ *
+ * RTL inset fix: text uses a real inset padding (p: 2.5) — the v1 px:0
+ * bug (text flush against the card border in RTL) dies here.
+ *
+ * Featured tiles (art pieces, decided by ProductGrid) get a larger name
+ * and a 4/5 portrait stage; engineering gets 1/1.
  */
-function ProductCard({ product }) {
+
+function ProductCard({ product, featured = false, index = 0 }) {
   const isArt = product.category === "art";
 
   const categoryLabel = isArt
@@ -21,167 +29,172 @@ function ProductCard({ product }) {
     : "محصول مهندسی";
 
   return (
-    <Card
+    <Box
       component={Link}
       to={`/products/${product.id}`}
-      elevation={0}
       sx={{
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-
+        position: "relative",
+        display: "block",
         textDecoration: "none",
         color: "inherit",
+        borderRadius: "18px",
+        overflow: "hidden",
+        backgroundColor: "var(--img-placeholder)",
+
+        aspectRatio: isArt ? "4 / 5" : "1 / 1",
 
         animation: "fade-up 600ms ease both",
-        animationDelay: `calc(var(--stagger-index, 0) * 70ms)`,
+        animationDelay:
+          "calc(var(--stagger-index, 0) * 70ms)",
 
+        /*
+         * Soft layered shadow on hover only (§8 image presentation
+         * rules) — no resting shadow, the image is the card.
+         */
         transition:
-          "transform 300ms ease, box-shadow 300ms ease",
+          "box-shadow 350ms ease, transform 350ms ease",
 
         "&:hover": {
-          transform: "translateY(-6px)",
-          boxShadow: "var(--card-shadow-hover)",
+          boxShadow:
+            "0 2px 4px rgba(20, 17, 12, 0.05), 0 24px 56px rgba(20, 17, 12, 0.14)",
+
+          "& .pcv2-img": {
+            transform: "scale(1.06)",
+          },
+
+          "& .pcv2-chip": {
+            transform: "translateY(0)",
+            opacity: 1,
+          },
+
+          "& .pcv2-cat": {
+            color: "secondary.main",
+          },
         },
       }}
     >
       {/* Image */}
       <Box
+        component="img"
+        src={product.images[0]}
+        alt={product.name}
+        loading="lazy"
+        className="pcv2-img"
         sx={{
-          position: "relative",
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
 
-          overflow: "hidden",
+          transition:
+            "transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        }}
+      />
 
-          borderRadius: 3,
+      {/* Always-on bottom gradient scrim (§8) */}
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "linear-gradient(to top, rgba(20, 17, 12, 0.7) 0%, rgba(20, 17, 12, 0.28) 45%, rgba(20, 17, 12, 0) 72%)",
+        }}
+      />
 
-          backgroundColor: "var(--img-placeholder)",
-
-          aspectRatio: "1 / 1",
+      {/* Quiet index numeral — tiny label against the huge type (§2.2) */}
+      <Typography
+        aria-hidden="true"
+        sx={{
+          position: "absolute",
+          top: 16,
+          insetInlineStart: 20,
+          fontSize: "var(--label-xs)",
+          fontWeight: 700,
+          letterSpacing: "0.12em",
+          color: "rgba(255, 255, 255, 0.85)",
+          textShadow: "0 1px 4px rgba(20, 17, 12, 0.4)",
         }}
       >
-        <CardMedia
-          component="img"
-          src={product.images[0]}
-          alt={product.name}
-          loading="lazy"
-          sx={{
-            width: "100%",
-            height: "100%",
+        {toPersianNumerals(
+          String(index + 1).padStart(2, "0")
+        )}
+      </Typography>
 
-            objectFit: "cover",
+      {/* Overlaid info — real inset padding, RTL-correct */}
+      <Box
+        sx={{
+          position: "absolute",
+          insetInlineStart: 0,
+          insetInlineEnd: 0,
+          bottom: 0,
+          p: 3,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+        }}
+      >
+        {/* Hover chip — first row of the info block: rises + fades in above
+            the category label, so it can never collide with the name (§4) */}
+        <Typography
+          component="span"
+          className="pcv2-chip"
+          sx={{
+            px: 1.75,
+            py: 0.75,
+            mb: 1,
+            borderRadius: 999,
+            backgroundColor: "rgba(255, 255, 255, 0.92)",
+            color: "#141414",
+            fontSize: "0.8rem",
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+
+            transform: "translateY(10px)",
+            opacity: 0,
 
             transition:
-              "transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1)",
-
-            ".MuiCard-root:hover &": {
-              transform: "scale(1.05)",
-            },
+              "transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 350ms ease",
           }}
-        />
-      </Box>
+        >
+          مشاهده محصول ←
+        </Typography>
 
-      {/* Information */}
-      <CardContent
-        sx={{
-          px: 0,
-          pt: 2.5,
-          pb: 0,
-        }}
-      >
-        {/* Category / small label */}
         <Typography
-          variant="overline"
-          sx={{
+        className="pcv2-cat"
+        sx={{
             display: "block",
+            color: "rgba(255, 255, 255, 0.8)",
+            fontWeight: 600,
+            fontSize: "var(--label-xs)",
+            letterSpacing: "0.06em",
+            mb: 0.75,
 
-            color: isArt
-              ? "secondary.main"
-              : "text.secondary",
-
-            fontWeight: 700,
-
-            fontSize: "0.68rem",
-
-            letterSpacing: "0.04em",
-
-            mb: 0.5,
+            transition: "color 250ms ease",
           }}
         >
           {categoryLabel}
         </Typography>
 
-        {/* Name */}
         <Typography
           component="h2"
           sx={{
-            fontSize: "1.15rem",
-
-            fontWeight: 700,
-
-            lineHeight: 1.5,
-
-            mb: 0.75,
+            color: "#ffffff",
+            fontWeight: featured ? 800 : 700,
+            fontSize: featured
+              ? "var(--display-md)"
+              : "1.3rem",
+            lineHeight: 1.45,
+            textShadow:
+              "0 1px 6px rgba(20, 17, 12, 0.35)",
           }}
         >
           {product.name}
         </Typography>
+      </Box>
 
-        {/* Description */}
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            lineHeight: 1.8,
-
-            display: "-webkit-box",
-
-            WebkitBoxOrient: "vertical",
-
-            WebkitLineClamp: 2,
-
-            overflow: "hidden",
-
-            maxWidth: 500,
-          }}
-        >
-          {product.description}
-        </Typography>
-
-        {/* Link */}
-        <Typography
-          component="span"
-          sx={{
-            display: "inline-block",
-
-            mt: 2,
-
-            fontSize: "0.9rem",
-
-            fontWeight: 700,
-
-            color: "text.primary",
-
-            borderBottom: "1px solid",
-
-            borderColor: "text.primary",
-
-            pb: 0.25,
-
-            transition:
-              "color 180ms ease, border-color 180ms ease",
-
-            ".MuiCard-root:hover &": {
-              color: "secondary.main",
-
-              borderColor:
-                "secondary.main",
-            },
-          }}
-        >
-          مشاهده محصول
-        </Typography>
-      </CardContent>
-    </Card>
+    </Box>
   );
 }
 

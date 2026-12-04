@@ -3,6 +3,7 @@ import { Outlet, Routes, Route } from "react-router-dom";
 
 import Header from "./components/Layout/Header";
 import Footer from "./components/Layout/Footer";
+import BackgroundTone from "./components/Layout/BackgroundTone";
 
 import Home from "./pages/Home";
 import Products from "./pages/Products";
@@ -15,6 +16,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 function SiteLayout() {
   return (
     <>
+      <BackgroundTone />
       <Header />
       <Outlet />
       <Footer />

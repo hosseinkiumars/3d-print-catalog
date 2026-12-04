@@ -19,8 +19,8 @@ function Footer() {
       sx={{
         backgroundColor: "#141210",
         color: "#f2ede4",
-        pt: 7,
-        pb: 4,
+        pt: { xs: 5, md: 7 },
+        pb: { xs: 3, md: 4 },
       }}
     >
       <Container maxWidth="lg">
@@ -31,7 +31,7 @@ function Footer() {
           }}
           justifyContent="space-between"
           spacing={4}
-          sx={{ mb: 6 }}
+          sx={{ mb: { xs: 4, md: 6 } }}
         >
           <Box>
             <Typography

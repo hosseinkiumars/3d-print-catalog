@@ -436,13 +436,8 @@ function InteractivePrinter() {
 
         position: "relative",
 
-        overflow: "hidden",
-
-        borderRadius: 4,
-
-        backgroundColor: "var(--img-placeholder)",
-
-        boxShadow: "var(--card-shadow-hover)",
+        /* Frameless: the printer sits directly on the site background
+           (canvas renders with alpha, so no plate/box is drawn). */
       }}
     >
       <Canvas

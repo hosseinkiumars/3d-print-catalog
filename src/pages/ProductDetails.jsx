@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 
 import {
-  Container,
-  Typography,
   Box,
   Button,
   CircularProgress,
+  Typography,
   Alert,
-  Chip,
   Stack,
-  Divider,
 } from "@mui/material";
 
 import {
@@ -23,6 +20,22 @@ import {
 } from "react-router-dom";
 
 import ProductGallery from "../components/Product/ProductGallery";
+
+/*
+ * Detail page v2 — editorial detail (redesign v2 plan §5 / R5).
+ *
+ * Image-first composition: a 12-col grid with the gallery stage spanning
+ * 8 columns (bleeding toward the viewport start edge on md+) and the
+ * order info as a sticky 4-column editorial block — eyebrow category
+ * label, huge --display-lg product name, quiet description, then the
+ * CTA stack. The MUI Chip/Divider/price-free anatomy of v1 is replaced
+ * by type hierarchy; no card surfaces.
+ *
+ * The info column sticks (top = 72px header + 24px clearance) inside the
+ * grid while the gallery column scrolls; since it is a grid item with
+ * `align-items: start` it cannot reach the footer — the R5 done-when
+ * "sticky column doesn't overlap footer".
+ */
 
 function ProductDetails() {
   const { id } = useParams();
@@ -77,7 +90,12 @@ function ProductDetails() {
 
   if (error || !product) {
     return (
-      <Container sx={{ py: 6 }}>
+      <Box
+        sx={{
+          px: { xs: 2.5, md: 5 },
+          py: 6,
+        }}
+      >
         <Alert severity="error">
           محصول مورد نظر پیدا نشد.
         </Alert>
@@ -89,30 +107,42 @@ function ProductDetails() {
         >
           بازگشت به محصولات
         </Button>
-      </Container>
+      </Box>
     );
   }
 
-  const categoryLabel =
-    product.category === "art"
-      ? "محصول هنری"
-      : "محصول مهندسی";
+  const isArt = product.category === "art";
+
+  const categoryLabel = isArt
+    ? "محصول هنری"
+    : "محصول مهندسی";
 
   return (
-    <Container
-      maxWidth="lg"
+    <Box
+      component="main"
       sx={{
-        py: 6,
+        px: { xs: 2.5, md: 5 },
+
+        pt: 3,
+        pb: 8,
+
         animation:
           "page-enter 500ms ease both",
       }}
     >
-      {/* Back */}
+      {/* Back — quiet text link */}
       <Button
         component={Link}
         to="/products"
         startIcon={<ArrowForward />}
-        sx={{ mb: 4 }}
+        sx={{
+          mb: 3,
+          color: "text.secondary",
+          "&:hover": {
+            color: "text.primary",
+            backgroundColor: "transparent",
+          },
+        }}
       >
         بازگشت به محصولات
       </Button>
@@ -123,66 +153,101 @@ function ProductDetails() {
 
           gridTemplateColumns: {
             xs: "1fr",
-            md: "1.1fr 1fr",
+            md: "repeat(12, 1fr)",
           },
 
           gap: {
             xs: 4,
-            md: 7,
+            md: 6,
           },
 
           alignItems: "start",
         }}
       >
-        {/* Product Gallery */}
-        <ProductGallery
-          product={product}
-        />
+        {/* Gallery — span 8, bleeds toward the viewport start edge on md+ */}
+        <Box
+          sx={{
+            gridColumn: {
+              md: "span 8",
+            },
 
-        {/* Product Information */}
-        <Box>
-          <Chip
-            label={categoryLabel}
-            color={
-              product.category === "art"
-                ? "secondary"
-                : "primary"
-            }
-            sx={{ mb: 2 }}
+            marginInlineStart: {
+              md: "-24px",
+            },
+          }}
+        >
+          <ProductGallery
+            product={product}
           />
+        </Box>
+
+        {/* Order info — sticky editorial column */}
+        <Box
+          sx={{
+            gridColumn: {
+              md: "span 4",
+            },
+
+            position: {
+              md: "sticky",
+            },
+
+            top: {
+              md: 96,
+            },
+
+            alignSelf: "start",
+          }}
+        >
+          <Typography
+            component="p"
+            sx={{
+              color: "text.secondary",
+              fontWeight: 700,
+              fontSize: "var(--label-xs)",
+              letterSpacing: "0.12em",
+              mb: 1.5,
+            }}
+          >
+            {categoryLabel}
+          </Typography>
 
           <Typography
-            variant="h3"
+            variant="h1"
             component="h1"
-            fontWeight={800}
-            gutterBottom
+            sx={{
+              fontWeight: 800,
+              fontSize: "var(--display-lg)",
+              lineHeight: 1.25,
+              mb: 3,
+            }}
           >
             {product.name}
           </Typography>
-
-          <Divider sx={{ my: 3 }} />
 
           <Typography
             variant="body1"
             color="text.secondary"
             sx={{
               lineHeight: 2,
-              mb: 4,
+              mb: product.fulldesc ? 2.5 : 4,
             }}
           >
             {product.description}
           </Typography>
 
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{
-              lineHeight: 2,
-              mb: 4,
-            }}
-          >
-            {product.fulldesc}
-          </Typography>
+          {product.fulldesc && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                lineHeight: 2,
+                mb: 4,
+              }}
+            >
+              {product.fulldesc}
+            </Typography>
+          )}
 
           <Stack
             direction={{
@@ -215,7 +280,7 @@ function ProductDetails() {
           </Stack>
         </Box>
       </Box>
-    </Container>
+    </Box>
   );
 }
 
