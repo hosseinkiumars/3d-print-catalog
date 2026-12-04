@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import {
   Box,
+  Container,
   Button,
   CircularProgress,
   Typography,
@@ -22,19 +23,16 @@ import {
 import ProductGallery from "../components/Product/ProductGallery";
 
 /*
- * Detail page v2 — editorial detail (redesign v2 plan §5 / R5).
+ * Detail page v3 — gallery plaque (2026-12).
  *
- * Image-first composition: a 12-col grid with the gallery stage spanning
- * 8 columns (bleeding toward the viewport start edge on md+) and the
- * order info as a sticky 4-column editorial block — eyebrow category
- * label, huge --display-lg product name, quiet description, then the
- * CTA stack. The MUI Chip/Divider/price-free anatomy of v1 is replaced
- * by type hierarchy; no card surfaces.
+ * Desktop: a single centered composition like a framed artwork —
+ * the photo at its natural ratio inside a white mat (handled by
+ * ProductGallery), thumbnails centered beneath it, then the info
+ * as a centered "museum plaque": category label, name, description,
+ * CTAs. No side-by-side columns, no overlap, no fixed-ratio stage —
+ * any picture ratio composes cleanly.
  *
- * The info column sticks (top = 72px header + 24px clearance) inside the
- * grid while the gallery column scrolls; since it is a grid item with
- * `align-items: start` it cannot reach the footer — the R5 done-when
- * "sticky column doesn't overlap footer".
+ * Mobile is unchanged: back link, 4/5 stage, then the info stack.
  */
 
 function ProductDetails() {
@@ -80,6 +78,14 @@ function ProductDetails() {
         sx={{
           display: "flex",
           justifyContent: "center",
+          alignItems: "center",
+
+          /*
+           * Reserve the product page's height while the data is
+           * loading — without it, the spinner is swapped for the
+           * full content and the layout visibly jumps.
+           */
+          minHeight: "70vh",
           py: 10,
         }}
       >
@@ -121,8 +127,6 @@ function ProductDetails() {
     <Box
       component="main"
       sx={{
-        px: { xs: 2.5, md: 5 },
-
         pt: 3,
         pb: 8,
 
@@ -130,13 +134,15 @@ function ProductDetails() {
           "page-enter 500ms ease both",
       }}
     >
+      {/* Same container as the header — content edges align with it */}
+      <Container maxWidth="lg">
       {/* Back — quiet text link */}
       <Button
         component={Link}
         to="/products"
         startIcon={<ArrowForward />}
         sx={{
-          mb: 3,
+          mb: 1.5,
           color: "text.secondary",
           "&:hover": {
             color: "text.primary",
@@ -158,21 +164,21 @@ function ProductDetails() {
 
           gap: {
             xs: 4,
-            md: 6,
+            md: 4,
           },
 
           alignItems: "start",
         }}
       >
-        {/* Gallery — span 8, bleeds toward the viewport start edge on md+ */}
+        {/* Gallery — album column on md+ (left in RTL) */}
         <Box
           sx={{
             gridColumn: {
-              md: "span 8",
+              md: "6 / -1",
             },
 
-            marginInlineStart: {
-              md: "-24px",
+            order: {
+              md: 2,
             },
           }}
         >
@@ -181,22 +187,33 @@ function ProductDetails() {
           />
         </Box>
 
-        {/* Order info — sticky editorial column */}
+        {/* Info — beside the album on md+ (right in RTL): label, title,
+            description, CTAs, centered against the photo */}
         <Box
           sx={{
             gridColumn: {
-              md: "span 4",
+              md: "1 / 6",
             },
 
-            position: {
-              md: "sticky",
+            order: {
+              md: 1,
             },
 
-            top: {
-              md: 96,
+            display: {
+              md: "flex",
             },
 
-            alignSelf: "start",
+            flexDirection: {
+              md: "column",
+            },
+
+            justifyContent: {
+              md: "center",
+            },
+
+            minHeight: {
+              md: "100%",
+            },
           }}
         >
           <Typography
@@ -206,7 +223,7 @@ function ProductDetails() {
               fontWeight: 700,
               fontSize: "var(--label-xs)",
               letterSpacing: "0.12em",
-              mb: 1.5,
+              mb: 1,
             }}
           >
             {categoryLabel}
@@ -219,7 +236,7 @@ function ProductDetails() {
               fontWeight: 800,
               fontSize: "var(--display-lg)",
               lineHeight: 1.25,
-              mb: 3,
+              mb: 2,
             }}
           >
             {product.name}
@@ -230,7 +247,7 @@ function ProductDetails() {
             color="text.secondary"
             sx={{
               lineHeight: 2,
-              mb: product.fulldesc ? 2.5 : 4,
+              mb: product.fulldesc ? 1.5 : 3,
             }}
           >
             {product.description}
@@ -242,7 +259,7 @@ function ProductDetails() {
               color="text.secondary"
               sx={{
                 lineHeight: 2,
-                mb: 4,
+                mb: 3,
               }}
             >
               {product.fulldesc}
@@ -280,6 +297,7 @@ function ProductDetails() {
           </Stack>
         </Box>
       </Box>
+      </Container>
     </Box>
   );
 }

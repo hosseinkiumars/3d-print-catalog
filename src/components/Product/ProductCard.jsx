@@ -79,6 +79,7 @@ function ProductCard({ product, featured = false, index = 0 }) {
         src={product.images[0]}
         alt={product.name}
         loading="lazy"
+        decoding="async"
         className="pcv2-img"
         sx={{
           position: "absolute",

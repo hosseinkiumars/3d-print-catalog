@@ -1,5 +1,12 @@
 import { Suspense, lazy } from "react";
-import { Outlet, Routes, Route } from "react-router-dom";
+import {
+  Outlet,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
+
+import { Box } from "@mui/material";
 
 import Header from "./components/Layout/Header";
 import Footer from "./components/Layout/Footer";
@@ -14,11 +21,27 @@ import Order from "./pages/Order";
 const Admin = lazy(() => import("./pages/Admin"));
 
 function SiteLayout() {
+  /*
+   * Keying <main> by pathname remounts it on every route change,
+   * replaying the page-in animation — so navigation dissolves in
+   * instead of jumping.
+   */
+  const location = useLocation();
+
   return (
     <>
       <BackgroundTone />
       <Header />
-      <Outlet />
+
+      <Box
+        key={location.pathname}
+        sx={{
+          animation: "page-in 700ms ease both",
+        }}
+      >
+        <Outlet />
+      </Box>
+
       <Footer />
     </>
   );

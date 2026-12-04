@@ -1,4 +1,9 @@
-import { useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import {
   Box,
@@ -28,29 +33,78 @@ import toPersianNumerals from "../../lib/persianNumerals";
  */
 
 function ProductGallery({ product }) {
-  const images = product.images || [];
+  const images = useMemo(
+    () => product.images || [],
+    [product.images]
+  );
 
   const [selectedIndex, setSelectedIndex] =
     useState(0);
 
+  /*
+   * Crossfade: keep the outgoing image mounted on a layer above the
+   * incoming one, fading out — so a picture change dissolves instead
+   * of popping. The outgoing layer is removed after the transition.
+   */
+  const [outgoingIndex, setOutgoingIndex] =
+    useState(null);
+
+  const fadeTimer = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(fadeTimer.current);
+  }, []);
+
+  const selectImage = (nextIndex) => {
+    if (nextIndex === selectedIndex) return;
+
+    setOutgoingIndex(selectedIndex);
+
+    clearTimeout(fadeTimer.current);
+    fadeTimer.current = setTimeout(
+      () => setOutgoingIndex(null),
+      700
+    );
+
+    setSelectedIndex(nextIndex);
+  };
+
   const touchStartX = useRef(null);
+
+  /*
+   * Preload every gallery image on mount. Without this, changing
+   * pictures waits on the network: the incoming image has no height
+   * until it arrives, the stage collapses, and the browser's scroll
+   * anchoring visibly jumps the page. Warm cache = instant swaps.
+   */
+  useEffect(() => {
+    images.forEach((image) => {
+      const img = new Image();
+      img.src = image;
+    });
+  }, [images]);
 
   const selectedImage =
     images[selectedIndex];
 
+  const outgoingImage =
+    outgoingIndex !== null
+      ? images[outgoingIndex]
+      : null;
+
   const previousImage = () => {
-    setSelectedIndex((current) =>
-      current === 0
+    selectImage(
+      selectedIndex === 0
         ? images.length - 1
-        : current - 1
+        : selectedIndex - 1
     );
   };
 
   const nextImage = () => {
-    setSelectedIndex((current) =>
-      current === images.length - 1
+    selectImage(
+      selectedIndex === images.length - 1
         ? 0
-        : current + 1
+        : selectedIndex + 1
     );
   };
 
@@ -138,15 +192,31 @@ function ProductGallery({ product }) {
         sx={{
           position: "relative",
 
-          width: "100%",
+          width: {
+            xs: "100%",
+            md: "fit-content",
+          },
 
-          aspectRatio: "4 / 5",
+          /*
+           * Desktop = "gallery wall" (famous-example style, like
+           * museum/auction listings): the image IS the composition —
+           * full presence, no frame, no mat, natural ratio, never
+           * cropped. Large enough to dominate the first viewport.
+           */
+          aspectRatio: {
+            xs: "4 / 5",
+            md: "auto",
+          },
+
+          maxWidth: "100%",
+
+          marginInline: {
+            md: "auto",
+          },
 
           overflow: "hidden",
 
           borderRadius: "18px",
-
-          backgroundColor: "var(--img-placeholder)",
 
           outline: "none",
 
@@ -161,19 +231,97 @@ function ProductGallery({ product }) {
           src={selectedImage}
           alt={product.name}
           loading="eager"
+          decoding="async"
           key={selectedIndex}
           sx={{
-            width: "100%",
-            height: "100%",
+            width: {
+              xs: "100%",
+              md: "auto",
+            },
 
-            objectFit: "cover",
+            height: {
+              xs: "100%",
+              md: "auto",
+            },
+
+            maxWidth: "100%",
+
+            // Mobile: editorial 4/5 cover crop. Desktop: natural
+            // ratio inside the mat — never cropped, never stretched;
+            // capped so image + plaque fit the viewport together.
+            objectFit: {
+              xs: "cover",
+              md: "contain",
+            },
+
+            maxHeight: {
+              // Dominant image: fills the first viewport width-wise;
+              // caption scrolls in right beneath it.
+              md: "calc(100vh - 240px)",
+            },
 
             display: "block",
 
             animation:
-              "fade-in 350ms ease both",
+              "fade-in 700ms ease both",
           }}
         />
+
+        {/* Outgoing image — crossfade layer: dissolves over the
+            incoming picture, then unmounts (pointer-events off so the
+            stage stays interactive during the transition) */}
+        {outgoingImage && (
+          <Box
+            key={`outgoing-${outgoingIndex}`}
+            sx={{
+              position: "absolute",
+
+              inset: 0,
+
+              display: "flex",
+
+              alignItems: "center",
+
+              justifyContent: "center",
+
+              pointerEvents: "none",
+
+              animation:
+                "fade-out 700ms ease both",
+            }}
+          >
+            <Box
+              component="img"
+              src={outgoingImage}
+              alt=""
+              aria-hidden="true"
+              sx={{
+                width: {
+                  xs: "100%",
+                  md: "auto",
+                },
+
+                maxWidth: "100%",
+
+                height: {
+                  xs: "100%",
+                  md: "auto",
+                },
+
+                maxHeight: {
+                  md: "calc(100vh - 240px)",
+                },
+
+                objectFit: {
+                  xs: "cover",
+                  md: "contain",
+                },
+
+                display: "block",
+              }}
+            />
+          </Box>
+        )}
 
         {/* Index counter (۰۱ / ۰۴) */}
         {images.length > 1 && (
@@ -249,7 +397,7 @@ function ProductGallery({ product }) {
                 },
               }}
             >
-              <ArrowBackIosNew
+              <ArrowForwardIos
                 fontSize="small"
               />
             </IconButton>
@@ -293,7 +441,7 @@ function ProductGallery({ product }) {
                 },
               }}
             >
-              <ArrowForwardIos
+              <ArrowBackIosNew
                 fontSize="small"
               />
             </IconButton>
@@ -309,7 +457,11 @@ function ProductGallery({ product }) {
 
             gap: 1.5,
 
-            mt: 2,
+            mt: 1,
+
+            justifyContent: {
+              md: "center",
+            },
 
             overflowX: "auto",
 
@@ -334,7 +486,7 @@ function ProductGallery({ product }) {
                 component="button"
                 type="button"
                 onClick={() =>
-                  setSelectedIndex(index)
+                  selectImage(index)
                 }
                 aria-label={`نمایش تصویر ${
                   index + 1
@@ -396,6 +548,7 @@ function ProductGallery({ product }) {
                     index + 1
                   }`}
                   loading="lazy"
+                  decoding="async"
                   sx={{
                     width: "100%",
                     height: "100%",

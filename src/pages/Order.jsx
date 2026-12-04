@@ -167,12 +167,18 @@ function Order() {
               borderColor: "divider",
             }}
           >
-            <Box>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 0.5 }}
-              >
+            <Box
+              sx={{
+                display: "flex",
+
+                alignItems: "baseline",
+
+                gap: 1.5,
+
+                flexWrap: "wrap",
+              }}
+            >
+              <Typography variant="body2" color="text.secondary">
                 ایمیل
               </Typography>
 
@@ -180,7 +186,6 @@ function Order() {
                 sx={{
                   fontWeight: 700,
                   direction: "ltr",
-                  textAlign: "end",
                 }}
               >
                 {email}
@@ -209,12 +214,18 @@ function Order() {
               borderColor: "divider",
             }}
           >
-            <Box>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 0.5 }}
-              >
+            <Box
+              sx={{
+                display: "flex",
+
+                alignItems: "baseline",
+
+                gap: 1.5,
+
+                flexWrap: "wrap",
+              }}
+            >
+              <Typography variant="body2" color="text.secondary">
                 تلفن تماس
               </Typography>
 
@@ -222,7 +233,6 @@ function Order() {
                 sx={{
                   fontWeight: 700,
                   direction: "ltr",
-                  textAlign: "end",
                 }}
               >
                 {toPersianNumerals(phone)}

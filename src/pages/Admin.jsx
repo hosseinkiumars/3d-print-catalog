@@ -144,6 +144,8 @@ function Admin() {
             <img
               src={p.images[0]}
               alt=""
+              loading="lazy"
+              decoding="async"
               style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 4 }}
             />
             <Box sx={{ flex: 1, minWidth: 0 }}>

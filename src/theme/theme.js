@@ -223,6 +223,26 @@ export function makeTheme(mode = "light") {
             },
           },
 
+          "@keyframes fade-out": {
+            from: {
+              opacity: 1,
+            },
+            to: {
+              opacity: 0,
+            },
+          },
+
+          "@keyframes page-in": {
+            from: {
+              opacity: 0,
+              transform: "translateY(14px)",
+            },
+            to: {
+              opacity: 1,
+              transform: "none",
+            },
+          },
+
           /*
            * Motion pass rule: everything animated on this site collapses
            * to near-instant when the user asks for reduced motion.
