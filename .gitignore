@@ -43,3 +43,7 @@ dist-ssr/
 *.njsproj
 *.sln
 *.sw?
+# Admin API secrets and runtime state (T2)
+api/config.php
+api/config.php.bak
+api/data/

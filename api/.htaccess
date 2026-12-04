@@ -1,0 +1,19 @@
+# Admin API hardening — deny everything except the two public PHP endpoints.
+# Auth backend for chop3d.ir admin (see docs/admin-and-redesign-plan.md, T2).
+
+# Block direct HTTP access to the password hash and everything else not listed below.
+<FilesMatch "^(config\.php|lib\.php|setup-password-hash\.php)$">
+  Require all denied
+</FilesMatch>
+
+# Deny any access to the data directory (rate-limit state) and backups.
+RedirectMatch 403 ^/api/data/
+RedirectMatch 403 ^/api/backups/
+
+# No directory listing.
+Options -Indexes
+
+# The setup script is CLI-only, but belt-and-braces: also deny over HTTP.
+<FilesMatch "setup-password-hash\.php">
+  Require all denied
+</FilesMatch>
