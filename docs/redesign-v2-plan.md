@@ -138,6 +138,11 @@ photography improves.
   vision PASS ×4, no overflow, CTA 320px ≥44px touch target at 360.
 - **R7** — Deploy + live visual QA against chop3d.ir with screenshots at 3 breakpoints; compare
   against this doc's principles. Done-when: Hossein approves the result.
+  **✅ DONE 2026-12-04** (commit c5e5cd6 pushed; dist/ uploaded by Hossein. Verified live:
+  .htaccess probes — /api/nonexistent.php 404, /api/data/ + config.php 403, endpoints 401 JSON,
+  products.json 200 with real catalog; screenshots 360/768/1280 full-page on Home/Products/
+  Detail/Order: no overflow, no broken images, scrims legible, category cards stacked @360 /
+  side-by-side @768, printer renders. Await Hossein's final approval.)
 
 Estimate: ~4–6 sessions. R1 → R2/R3 can partially parallelize; R7 last.
 
