@@ -104,7 +104,7 @@ Keep React + MUI + RTL + Vazirmatn; this is a restyle + motion pass, not a rewri
 - **T4** ✅ DONE (2026-12-04, commit 3be1392) — PHP uploads: validation, slug dirs, webp normalization, PHP-execution ban in image
   dirs. Done-when: uploading a `.php` disguised as an image is rejected; real images land at
   correct paths and render via public URL.
-- **T5** — `/admin` React route: login screen + product list + editor + drag-drop uploader wired
+- **T5** ✅ DONE (2026-12-04) — `/admin` React route: login screen + product list + editor + drag-drop uploader wired
   to T2–T4 (lazy-loaded). Done-when: full flow works end-to-end on `vite preview` + local PHP.
 - **T6** — Theme tokens + dark mode + glass header (T6a), card/grid/hover treatment (T6b),
   hero re-light + motion pass (T6c), detail + order page polish (T6d). Done-when: visual pass on

@@ -48,3 +48,7 @@ dist-ssr/
 api/config.php
 api/config.php.bak
 api/data/
+
+# runtime artifacts from the PHP admin API
+api/backups/
+public/products.json.lock

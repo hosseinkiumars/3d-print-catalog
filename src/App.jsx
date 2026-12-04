@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import { Suspense, lazy } from "react";
+import { Outlet, Routes, Route } from "react-router-dom";
 
 import Header from "./components/Layout/Header";
 import Footer from "./components/Layout/Footer";
@@ -8,20 +9,30 @@ import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
 import Order from "./pages/Order";
 
-function App() {
+// Admin bundle stays out of the public site's initial payload.
+const Admin = lazy(() => import("./pages/Admin"));
+
+function SiteLayout() {
   return (
     <>
       <Header />
+      <Outlet />
+      <Footer />
+    </>
+  );
+}
 
-      <Routes>
+function App() {
+  return (
+    <Routes>
+      <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
+      <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/order" element={<Order />} />
-      </Routes>
-
-      <Footer />
-    </>
+      </Route>
+    </Routes>
   );
 }
 
