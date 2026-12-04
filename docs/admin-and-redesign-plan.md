@@ -101,7 +101,7 @@ Keep React + MUI + RTL + Vazirmatn; this is a restyle + motion pass, not a rewri
   wrong one, mutating calls rejected without session.
 - **T3** ✅ DONE (2026-12-04, commit 7dd3685) — PHP products API: CRUD + atomic write + backup + schema validation. Done-when: curl
   script creates/updates/deletes a product and JSON stays valid; backup file appears.
-- **T4** — PHP uploads: validation, slug dirs, webp normalization, PHP-execution ban in image
+- **T4** ✅ DONE (2026-12-04, commit 3be1392) — PHP uploads: validation, slug dirs, webp normalization, PHP-execution ban in image
   dirs. Done-when: uploading a `.php` disguised as an image is rejected; real images land at
   correct paths and render via public URL.
 - **T5** — `/admin` React route: login screen + product list + editor + drag-drop uploader wired

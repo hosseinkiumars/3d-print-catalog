@@ -27,6 +27,7 @@ node_modules/
 public/images/**
 !public/images/**/
 !public/images/**/.gitkeep
+!public/images/.htaccess
 
 # Build output
 dist/

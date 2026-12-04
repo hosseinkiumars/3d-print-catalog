@@ -1,0 +1,12 @@
+# Image storage only — never execute anything under /images/.
+# (Apache 2.4; if php_module is unavailable on the host, the RemoveHandler/
+# RemoveType lines still strip PHP handling from these extensions.)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|php3|php4|php5|php7|phtml|phar|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phar
+RemoveType    .php .phtml .php3 .php4 .php5 .php7 .phar
+Options -Indexes
