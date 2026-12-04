@@ -154,6 +154,22 @@ After creating a production build, upload the contents of the `dist` directory t
 
 The included `.htaccess` configuration allows React Router routes to work correctly when users directly access or reload nested pages, and excludes `/api/` requests from the SPA rewrite so they reach the PHP backend.
 
+### Admin API Setup (required once, after first deploy)
+
+The admin backend requires a password hash in `api/config.php`, which is NOT
+included in the repository. After uploading `api/` to the server, run the
+setup script once from the cPanel terminal (or an SSH session):
+
+```bash
+php api/setup-password-hash.php
+```
+
+You will be prompted for the admin password (input hidden). The script stores
+only a bcrypt hash in `api/config.php` — the plaintext password is never
+written anywhere. The password must be at least 12 characters.
+
+Re-run the script any time you want to change the admin password.
+
 ## Design Goals
 
 The project focuses on:
