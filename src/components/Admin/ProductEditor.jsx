@@ -175,7 +175,7 @@ function ProductEditor({ product, nextId, onClose, onSaved }) {
             minRows={3}
           />
 
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
             <TextField
               label="نامک پوشه تصاویر (slug)"
               value={slug}
@@ -240,7 +240,7 @@ function ProductEditor({ product, nextId, onClose, onSaved }) {
                     key={path}
                     direction="row"
                     spacing={1}
-                    alignItems="center"
+                    sx={{ alignItems: "center" }}
                   >
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <img

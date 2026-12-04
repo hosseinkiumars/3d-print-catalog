@@ -104,7 +104,7 @@ function Hero() {
            * like the pre-R3 hero, lifted into slight overlap with the headline */}
           <EditorialGrid.Tile
             span={4}
-            offset={{ xs: 0, md: "-64px" }}
+            offset="-64px"
             index={1}
             sx={{ gridColumn: { xs: "span 2", md: "9 / span 4" } }}
           >

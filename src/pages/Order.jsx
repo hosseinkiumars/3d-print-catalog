@@ -259,8 +259,11 @@ function Order() {
         <Stack
           direction="row"
           spacing={1}
-          alignItems="center"
-          sx={{ mt: 3, justifyContent: "center" }}
+          sx={{
+            mt: 3,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
         >
           <Button
             component={Link}

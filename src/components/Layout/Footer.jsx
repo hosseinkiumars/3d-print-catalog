@@ -29,9 +29,8 @@ function Footer() {
             xs: "column",
             md: "row",
           }}
-          justifyContent="space-between"
           spacing={4}
-          sx={{ mb: { xs: 4, md: 6 } }}
+          sx={{ mb: { xs: 4, md: 6 }, justifyContent: "space-between" }}
         >
           <Box>
             <Typography

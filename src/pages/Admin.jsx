@@ -103,9 +103,11 @@ function Admin() {
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Stack
         direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ mb: 3 }}
+        sx={{
+          mb: 3,
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
       >
         <Typography variant="h5" component="h1">
           مدیریت محصولات
@@ -133,8 +135,8 @@ function Admin() {
             key={p.id}
             direction="row"
             spacing={2}
-            alignItems="center"
             sx={{
+              alignItems: "center",
               p: 1.5,
               border: 1,
               borderColor: "divider",

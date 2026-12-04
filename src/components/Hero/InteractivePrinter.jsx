@@ -446,7 +446,7 @@ function InteractivePrinter() {
           fov: 32,
         }}
         dpr={[1, 1.5]}
-        shadows
+        shadows="percentage"
         gl={{
           antialias: true,
           alpha: true,
