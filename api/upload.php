@@ -91,7 +91,6 @@ if (in_array($mime, ['image/png', 'image/gif', 'image/webp'], true)) {
 
 $dir = images_root() . '/products/' . $slug;
 if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
-    imagedestroy($img);
     json_response(500, ['ok' => false, 'error' => 'server_error']);
 }
 
@@ -99,7 +98,6 @@ if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
 $name = $slug . '-' . bin2hex(random_bytes(6)) . '.webp';
 $outPath = $dir . '/' . $name;
 $ok = imagewebp($img, $outPath, WEBP_QUALITY);
-imagedestroy($img);
 if ($ok === false) {
     @unlink($outPath);
     json_response(500, ['ok' => false, 'error' => 'server_error']);
