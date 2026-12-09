@@ -1,6 +1,6 @@
 # 3D Print Catalog
 
-A modern and minimal product catalog for 3D-printed products, built with React and Vite.
+A modern and minimal product catalog for 3D-printed products, built with React, Vite, and Material UI.
 
 The website is designed to showcase 3D-printed products for artistic, decorative, and engineering applications.
 
@@ -10,17 +10,18 @@ The website is designed to showcase 3D-printed products for artistic, decorative
 
 ## Features
 
-- Persian RTL user interface
+- Persian RTL user interface (Vazirmatn typeface, RTL-aware rendering)
+- Light and dark themes, following the system `prefers-color-scheme`
 - Responsive design for desktop and mobile
 - Minimal and professional visual design
-- Product categorization
-- Artistic and engineering product categories
-- Dedicated product detail pages
-- Multi-image product gallery
+- Product categorization (artistic and engineering categories)
+- Dedicated product detail pages with a multi-image gallery (slow crossfade transitions, preloaded images)
+- Interactive 3D-printer hero on the home page (react-three-fiber)
 - Product ordering through a contact/order page
+- Admin panel with password authentication for managing products and uploading images
 - Client-side routing with React Router
 - JSON-based product data
-- Static hosting support
+- Static hosting support with a small PHP backend for the admin API
 
 ## Product Data
 
@@ -49,19 +50,23 @@ Each product can contain multiple images using the `images` array.
 
 The first image is used as the main image in the product catalog, while all images are available in the product detail gallery.
 
-The `fulldesc` field is used for the full product description displayed on the `ProductDetails` page. The shorter `description` field is used in product cards.
+The `fulldesc` field is used for the full product description displayed on the product details page. The shorter `description` field is used in product cards.
 
-## Adding Products
+## Managing Products
 
-> Note: an admin panel with a PHP backend (image uploads + automatic
-> `products.json` updates) is planned — see `docs/admin-and-redesign-plan.md`
-> and the `api/` directory. Until it ships, products are added as described
-> below.
+There are two ways to manage the catalog:
 
-Adding a new product does not require modifying the React application.
+### Admin Panel (recommended)
 
-1. Add the product images to the appropriate directory.
-2. Add the product information to `products.json`.
+1. Visit `/admin` and log in with the admin password.
+2. Add or edit products and upload images directly from the panel.
+
+The backend (in `api/`) writes `products.json` atomically (temp file + rename under lock), keeps timestamped backups in `api/backups/`, and re-encodes uploaded images to WebP with server-generated filenames. All mutations require an authenticated session and a CSRF token.
+
+### Manual Editing
+
+1. Add the product images to the appropriate directory under `public/images/products/<slug>/`.
+2. Add the product information to `public/products.json`.
 3. Build and deploy the project.
 
 ### Example Directory Structure
@@ -79,27 +84,15 @@ public/
 
 This approach keeps product content separate from the application logic.
 
-## Future Content Management
-
-The current catalog uses `products.json` as a simple and lightweight content source.
-
-In the future, an admin page could be added to make content management easier. Such an interface could allow authorized users to:
-
-- Add and edit products
-- Update product descriptions
-- Upload product images
-- Manage product categories
-- Update the `products.json` data automatically
-
-This would allow the catalog to be managed without manually editing JSON files or uploading images through the hosting control panel.
-
 ## Tech Stack
 
-- React
+- React 19
 - Vite
 - JavaScript
 - Material UI
 - React Router
+- react-three-fiber / three.js (3D hero)
+- PHP (admin backend)
 - JSON
 
 ## Project Structure
@@ -107,8 +100,17 @@ This would allow the catalog to be managed without manually editing JSON files o
 ```text
 src/
 ├── components/
+│   ├── Admin/       (admin panel UI)
+│   ├── Category/
+│   ├── Hero/        (home hero incl. 3D scene)
+│   ├── Layout/      (header, footer, grid)
 │   └── Product/
 ├── pages/
+│   ├── Home.jsx
+│   ├── Products.jsx
+│   ├── ProductDetails.jsx
+│   ├── Order.jsx
+│   └── Admin.jsx
 ├── theme/
 └── App.jsx
 
@@ -116,12 +118,15 @@ public/
 ├── products.json
 ├── images/
 │   └── products/
-│       ├── gearbox/
-│       └── barber_hand/
 └── .htaccess
 
 api/
-└── (PHP admin backend, see api/README.md)
+├── auth.php         (session login/logout, rate limiting)
+├── products.php     (list / save / delete products)
+├── upload.php       (WebP image uploads)
+├── lib.php, config.php
+├── setup-password-hash.php
+└── README.md
 ```
 
 ## Getting Started
@@ -138,6 +143,23 @@ npm install
 npm run dev
 ```
 
+Vite proxies `/api/` requests to a local PHP server. To get the admin panel
+fully working locally, start the backend first:
+
+```bash
+cd api
+php -S 127.0.0.1:8099
+```
+
+Without it, `/admin` shows `502` responses from the auth endpoint — the
+frontend is fine, the backend just isn't running. A `401` on
+`/api/auth.php?action=session` after starting it is the expected
+logged-out response, not an error.
+
+Local development also needs `api/config.php` (gitignored) with a password
+hash — generate one with `php api/setup-password-hash.php`. See
+`api/README.md` for details.
+
 ### Create Production Build
 
 ```bash
@@ -148,11 +170,27 @@ The production-ready files will be generated in the `dist` directory.
 
 ## Deployment
 
-The project is designed to work as a static React application and can be deployed on a standard Linux hosting environment.
+The project is designed to work as a static React application on a standard
+Linux hosting environment (cPanel / LiteSpeed), with the `api/` directory
+served as `/api/`.
 
-After creating a production build, upload the contents of the `dist` directory to the website's public directory, and upload the `api/` directory alongside it.
+After creating a production build, upload the contents of the `dist`
+directory to the website's public directory, and upload the `api/` directory
+alongside it.
 
-The included `.htaccess` configuration allows React Router routes to work correctly when users directly access or reload nested pages, and excludes `/api/` requests from the SPA rewrite so they reach the PHP backend.
+Deployment notes:
+
+- Upload `dist/.htaccess` — it allows React Router routes to work correctly
+  when users directly access or reload nested pages, and excludes `/api/`
+  requests from the SPA rewrite so they reach the PHP backend.
+- Do NOT upload `dist/images/` — product image binaries are managed on the
+  server (via admin uploads), not in the repository.
+- Do NOT overwrite the server's `api/config.php` (it holds the live password
+  hash) or `api/data/`.
+- Before overwriting the server's root `.htaccess`, back it up — it may
+  carry hosting-specific lines the repository copy lacks.
+- Expect the uploaded `dist/products.json` to replace the live catalog data;
+  the API keeps automatic backups in `api/backups/` if a rollback is needed.
 
 ### Admin API Setup (required once, after first deploy)
 
